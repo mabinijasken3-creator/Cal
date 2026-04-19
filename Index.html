@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic Volume Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+    :root {
+        --soft-cream: #fdf6f0;
+        --soft-pink: #f8e1e7;
+        --soft-blue: #d6eaf8;
+        --text-color: #5d6d7e;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--soft-cream);
+        color: var(--text-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        /* Increased padding from 20px to 40px for more breathing room */
+        padding: 40px; 
+        /* Ensures the padding doesn't cause overflow issues */
+        box-sizing: border-box; 
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 600px;
+    }
+
+    /* ... keep the rest of your styles the same ... */
+    h2 { text-align: center; color: #7f8c8d; }
+
+    input {
+        width: calc(50% - 10px);
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        outline: none;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        background-color: #a2d2ff;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover { background-color: #89c2d9; }
+
+    #result { margin-top: 20px; font-weight: bold; text-align: center; }
+    canvas { margin-top: 20px; background: white; border-radius: 10px; padding: 10px;}
+</style>
+
+</head>
+<body>
+
+<div class="card">
+    <h2>Volume Visualizer</h2>
+    <p style="font-size: 0.9em; text-align: center;">Function: f(x) = xe^{x²}</p>
+    
+    <input type="number" id="start" placeholder="Start (a)" value="0">
+    <input type="number" id="end" placeholder="End (b)" value="1">
+    <button onclick="calculateAndGraph()">Calculate & Graph</button>
+    
+    <div id="result">Result will appear here...</div>
+    <canvas id="graph"></canvas>
+</div>
+
+<script>
+    let chart;
+    const f = (x) => x * Math.exp(x * x);
+
+    function calculateAndGraph() {
+        const a = parseFloat(document.getElementById('start').value);
+        const b = parseFloat(document.getElementById('end').value);
+        const steps = 100;
+        const dx = (b - a) / steps;
+        
+        // Trapezoidal Integration for Volume
+        let volume = 0;
+        for (let i = 0; i < steps; i++) {
+            let x1 = a + i * dx;
+            let x2 = a + (i + 1) * dx;
+            let val = (Math.pow(f(x1), 2) + Math.pow(f(x2), 2)) / 2;
+            volume += val * dx;
+        }
+        volume *= Math.PI;
+
+        document.getElementById('result').innerHTML = `Calculated Volume: ${volume.toFixed(4)} cubic units`;
+
+        // Graphing
+        const ctx = document.getElementById('graph').getContext('2d');
+        const labels = [];
+        const data = [];
+        for (let i = 0; i <= steps; i++) {
+            let x = a + i * dx;
+            labels.push(x.toFixed(2));
+            data.push(f(x));
+        }
+
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: { labels, datasets: [{ label: 'f(x) = xe^x²', data, borderColor: '#f8a5c2', fill: true }] },
+            options: { responsive: true }
+        });
+    }
+</script>
+</body>
+  </html>
+
